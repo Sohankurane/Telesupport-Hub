@@ -1,0 +1,66 @@
+{% extends "shell.html" %}
+{% block title %}{{ ticket.ticket_id }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ ticket.ticket_id }}{% endblock %}
+{% block page_sub %}<div class="topbar-sub">{{ ticket.title }}</div>{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-ghost" href="{{ url_for('customer.dashboard') }}">{{ icon('back') }} All tickets</a>
+{% endblock %}
+
+{% block page %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="meta-grid">
+        <div class="m"><label>Status</label><span class="badge {{ status_badge(ticket.status) }}">{{ ticket.status }}</span></div>
+        <div class="m"><label>Priority</label><span class="badge {{ priority_badge(ticket.priority) }}">{{ ticket.priority }}</span></div>
+        <div class="m"><label>Category</label><span class="pill">{{ ticket.category }}</span></div>
+        <div class="m"><label>Agent</label>{{ ticket.agent.name if ticket.agent else '—' }}</div>
+        <div class="m"><label>Opened</label>{{ ticket.created_at|datetimeformat }}</div>
+        <div class="m"><label>Last update</label>{{ ticket.updated_at|datetimeformat }}</div>
+      </div>
+      <div class="desc-block">{{ ticket.description }}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Conversation</h2></div>
+      <div class="card-body tight">
+        {% if comments %}
+        <div class="thread">
+          {% for c in comments %}
+          <div class="msg">
+            <div class="avatar">{{ c.author.initials if c.author else '?' }}</div>
+            <div class="bubble">
+              <div class="who">{{ c.author.name if c.author else 'Unknown' }}
+                <span class="role">· {{ c.author.role if c.author else '' }}</span>
+                <span class="when"> · {{ c.created_at|datetimeformat }}</span>
+              </div>
+              <p>{{ c.message }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:32px;">No messages yet. Add one below to reach your support agent.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Add a message</h2></div>
+    <div class="card-body">
+      {% if ticket.status == 'Closed' %}
+      <p class="muted-text mt-0">This ticket is closed. Raise a new ticket if you need more help.</p>
+      {% else %}
+      <form method="post" action="{{ url_for('customer.ticket_detail', ticket_ref=ticket.ticket_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field">
+          <textarea name="message" placeholder="Type your message…" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">{{ icon('send') }} Send message</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

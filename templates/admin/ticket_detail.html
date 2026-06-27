@@ -1,0 +1,111 @@
+{% extends "shell.html" %}
+{% block title %}{{ ticket.ticket_id }} · {{ app_name }}{% endblock %}
+{% block page_title %}{{ ticket.ticket_id }}{% endblock %}
+{% block page_sub %}<div class="topbar-sub">{{ ticket.title }}</div>{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-ghost" href="{{ url_for('admin.tickets') }}">{{ icon('back') }} All tickets</a>
+{% endblock %}
+
+{% block page %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="meta-grid">
+        <div class="m"><label>Status</label><span class="badge {{ status_badge(ticket.status) }}">{{ ticket.status }}</span></div>
+        <div class="m"><label>Priority</label><span class="badge {{ priority_badge(ticket.priority) }}">{{ ticket.priority }}</span></div>
+        <div class="m"><label>Category</label><span class="pill">{{ ticket.category }}</span></div>
+        <div class="m"><label>Customer</label>{{ ticket.customer.name if ticket.customer else '—' }}</div>
+        <div class="m"><label>Agent</label>{{ ticket.agent.name if ticket.agent else 'Unassigned' }}</div>
+        <div class="m"><label>Opened</label>{{ ticket.created_at|datetimeformat }}</div>
+      </div>
+      <div class="desc-block">{{ ticket.description }}</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Conversation &amp; notes</h2></div>
+      <div class="card-body tight">
+        {% if ticket.comments %}
+        <div class="thread">
+          {% for c in ticket.comments %}
+          <div class="msg {{ 'note' if c.is_internal_note }}">
+            <div class="avatar">{{ c.author.initials if c.author else '?' }}</div>
+            <div class="bubble">
+              <div class="who">{{ c.author.name if c.author else 'Unknown' }}
+                <span class="role">· {{ c.author.role if c.author else '' }}</span>
+                <span class="when"> · {{ c.created_at|datetimeformat }}</span>
+              </div>
+              {% if c.is_internal_note %}<div class="tag">Internal note</div>{% endif %}
+              <p>{{ c.message }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:32px;">No messages yet.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><h2>Edit ticket</h2></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('admin.update_ticket', ticket_ref=ticket.ticket_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <div class="field">
+            <label for="title">Subject</label>
+            <input type="text" id="title" name="title" value="{{ ticket.title }}" required />
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" required>{{ ticket.description }}</textarea>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                {% for c in categories %}<option value="{{ c }}" {{ 'selected' if ticket.category == c }}>{{ c }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if ticket.priority == p }}>{{ p }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if ticket.status == s }}>{{ s }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="agent_id">Assigned agent</label>
+              <select id="agent_id" name="agent_id">
+                <option value="">Unassigned</option>
+                {% for a in agents %}<option value="{{ a.id }}" {{ 'selected' if ticket.agent_id == a.id }}>{{ a.name }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">{{ icon('check') }} Save ticket</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Danger zone</h2></div>
+      <div class="card-body">
+        <p class="muted-text mt-0">Deleting a ticket removes it and its conversation permanently.</p>
+        <form method="post" action="{{ url_for('admin.delete_ticket', ticket_ref=ticket.ticket_id) }}"
+              data-confirm="Delete {{ ticket.ticket_id }}? This cannot be undone.">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+          <button type="submit" class="btn btn-danger btn-block">Delete ticket</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

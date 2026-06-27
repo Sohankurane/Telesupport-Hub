@@ -1,0 +1,68 @@
+{% extends "shell.html" %}
+{% block title %}My queue · {{ app_name }}{% endblock %}
+{% block page_title %}My queue{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Tickets assigned to you</div>{% endblock %}
+
+{% block page %}
+<div class="stat-grid">
+  <div class="stat is-total"><div class="label">Assigned</div><div class="value">{{ stats.assigned }}</div></div>
+  <div class="stat is-open"><div class="label">Open</div><div class="value">{{ stats.open }}</div></div>
+  <div class="stat is-progress"><div class="label">In progress</div><div class="value">{{ stats.in_progress }}</div></div>
+  <div class="stat is-resolved"><div class="label">Resolved</div><div class="value">{{ stats.resolved }}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-head"><h2>Tickets</h2></div>
+  <form method="get" action="{{ url_for('agent.dashboard') }}" class="table-tools">
+    <div class="search">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search by reference, subject or customer…" />
+    </div>
+    <select name="status" data-autosubmit>
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="category" data-autosubmit>
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="priority" data-autosubmit>
+      <option value="">All priorities</option>
+      {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if filters.priority == p }}>{{ p }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-ghost btn-sm" type="submit">{{ icon('search') }} Search</button>
+  </form>
+
+  <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Subject</th>
+          <th>Customer</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th data-sort>Opened</th>
+          <th class="no-sort"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="ref">{{ t.ticket_id }}</td>
+          <td>{{ t.title }}</td>
+          <td>{{ t.customer.name if t.customer else '—' }}</td>
+          <td>{{ t.category }}</td>
+          <td><span class="badge {{ priority_badge(t.priority) }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ status_badge(t.status) }}">{{ t.status }}</span></td>
+          <td data-sort="{{ t.created_at.isoformat() }}">{{ t.created_at|datetimeformat('%d %b %Y') }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('agent.ticket_detail', ticket_ref=t.ticket_id) }}">Open</a></td>
+        </tr>
+        {% else %}
+        <tr class="empty-row"><td colspan="8">No tickets match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

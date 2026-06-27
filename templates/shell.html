@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="scrim" data-scrim></div>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="brand" href="{{ url_for('auth.index') }}">
+        <span class="signal-bars"><i></i><i></i><i></i><i></i></span>
+        <span><b>Tele</b>Support</span>
+      </a>
+      <div class="sidebar-role">{{ current_user.role }} workspace</div>
+    </div>
+
+    <nav class="nav">
+      {% set ep = request.endpoint %}
+      {% if current_user.role == 'customer' %}
+        <a href="{{ url_for('customer.dashboard') }}" class="{{ 'active' if ep == 'customer.dashboard' }}">
+          {{ icon('grid') }} My tickets
+        </a>
+        <a href="{{ url_for('customer.submit_ticket') }}" class="{{ 'active' if ep == 'customer.submit_ticket' }}">
+          {{ icon('plus') }} New ticket
+        </a>
+      {% elif current_user.role == 'agent' %}
+        <a href="{{ url_for('agent.dashboard') }}" class="{{ 'active' if ep == 'agent.dashboard' }}">
+          {{ icon('inbox') }} My queue
+        </a>
+      {% elif current_user.role == 'admin' %}
+        <div class="nav-section">Overview</div>
+        <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep == 'admin.dashboard' }}">
+          {{ icon('chart') }} Dashboard
+        </a>
+        <div class="nav-section">Manage</div>
+        <a href="{{ url_for('admin.tickets') }}" class="{{ 'active' if ep in ['admin.tickets', 'admin.ticket_detail'] }}">
+          {{ icon('ticket') }} Tickets
+        </a>
+        <a href="{{ url_for('admin.users') }}" class="{{ 'active' if ep == 'admin.users' }}">
+          {{ icon('users') }} Agents &amp; customers
+        </a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-foot">
+  <div class="who-row">
+    <div class="avatar">{{ current_user.initials }}</div>
+    <div class="who">
+      <b>{{ current_user.name }}</b>
+      <span>{{ current_user.email }}</span>
+    </div>
+  </div>
+  <a class="btn-signout" href="{{ url_for('auth.logout') }}">
+    {{ icon('logout') }} Sign out
+  </a>
+</div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <button class="menu-btn" data-menu-toggle aria-label="Toggle navigation">{{ icon('menu') }}</button>
+      <div>
+        <h1>{% block page_title %}{% endblock %}</h1>
+        {% block page_sub %}{% endblock %}
+      </div>
+      <div style="margin-left:auto">{% block topbar_actions %}{% endblock %}</div>
+    </header>
+
+    <main class="page">
+      {% include "_flashes.html" %}
+      {% block page %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}

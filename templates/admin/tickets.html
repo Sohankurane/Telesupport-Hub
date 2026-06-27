@@ -1,0 +1,63 @@
+{% extends "shell.html" %}
+{% block title %}Tickets · {{ app_name }}{% endblock %}
+{% block page_title %}Tickets{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Every ticket across the platform</div>{% endblock %}
+
+{% block page %}
+<div class="card">
+  <form method="get" action="{{ url_for('admin.tickets') }}" class="table-tools">
+    <div class="search">
+      <input type="search" name="q" value="{{ filters.q }}" placeholder="Search by reference, subject or customer…" />
+    </div>
+    <select name="status" data-autosubmit>
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="category" data-autosubmit>
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {{ 'selected' if filters.category == c }}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="priority" data-autosubmit>
+      <option value="">All priorities</option>
+      {% for p in priorities %}<option value="{{ p }}" {{ 'selected' if filters.priority == p }}>{{ p }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-ghost btn-sm" type="submit">{{ icon('search') }} Search</button>
+  </form>
+
+  <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Reference</th><th>Subject</th><th>Customer</th>
+          <th>Priority</th><th>Status</th><th class="no-sort">Assign to</th><th class="no-sort"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="ref">{{ t.ticket_id }}</td>
+          <td>{{ t.title }}</td>
+          <td>{{ t.customer.name if t.customer else '—' }}</td>
+          <td><span class="badge {{ priority_badge(t.priority) }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ status_badge(t.status) }}">{{ t.status }}</span></td>
+          <td>
+            <form method="post" action="{{ url_for('admin.assign_ticket', ticket_ref=t.ticket_id) }}" class="inline-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+              <select name="agent_id" data-autosubmit style="min-width:150px;">
+                <option value="">Unassigned</option>
+                {% for a in agents %}
+                <option value="{{ a.id }}" {{ 'selected' if t.agent_id == a.id }}>{{ a.name }}</option>
+                {% endfor %}
+              </select>
+            </form>
+          </td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.ticket_detail', ticket_ref=t.ticket_id) }}">Manage</a></td>
+        </tr>
+        {% else %}
+        <tr class="empty-row"><td colspan="7">No tickets match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

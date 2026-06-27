@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} · {{ app_name }}{% endblock %}
+{% block body %}
+<div class="auth-main" style="min-height:100vh; flex-direction:column; text-align:center; background:var(--bg);">
+  <div class="card" style="max-width:460px; padding:8px;">
+    <div class="card-body">
+      <div style="font-size:3.4rem; font-weight:700; letter-spacing:-0.03em; color:var(--navy-700);">{{ code }}</div>
+      <h1 style="margin:8px 0 6px;">{{ title }}</h1>
+      <p class="muted-text" style="margin:0 0 20px;">{{ message }}</p>
+      <a class="btn btn-primary" href="{{ url_for('auth.index') }}">Back to safety</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "shell.html" %}
+{% block title %}My tickets · {{ app_name }}{% endblock %}
+{% block page_title %}My tickets{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Track the support requests you've raised</div>{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-primary" href="{{ url_for('customer.submit_ticket') }}">{{ icon('plus') }} New ticket</a>
+{% endblock %}
+
+{% block page %}
+<div class="stat-grid">
+  <div class="stat is-total"><div class="label">Total tickets</div><div class="value">{{ stats.total }}</div></div>
+  <div class="stat is-open"><div class="label">Open</div><div class="value">{{ stats.open }}</div></div>
+  <div class="stat is-progress"><div class="label">In progress</div><div class="value">{{ stats.in_progress }}</div></div>
+  <div class="stat is-resolved"><div class="label">Resolved</div><div class="value">{{ stats.resolved }}</div></div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Ticket history</h2>
+  </div>
+  {% if tickets %}
+  <div class="table-tools">
+    <div class="search">
+      <input type="search" placeholder="Search your tickets…" data-table-search="ct-table" />
+    </div>
+  </div>
+  <div class="table-scroll">
+    <table class="data" id="ct-table">
+      <thead>
+        <tr>
+          <th>Reference</th>
+          <th>Subject</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th data-sort>Opened</th>
+          <th class="no-sort"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+        <tr>
+          <td class="ref">{{ t.ticket_id }}</td>
+          <td>{{ t.title }}</td>
+          <td>{{ t.category }}</td>
+          <td><span class="badge {{ priority_badge(t.priority) }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ status_badge(t.status) }}">{{ t.status }}</span></td>
+          <td data-sort="{{ t.created_at.isoformat() }}">{{ t.created_at|datetimeformat('%d %b %Y') }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('customer.ticket_detail', ticket_ref=t.ticket_id) }}">View</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div data-no-results style="display:none" class="empty-state">No tickets match your search.</div>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="big">{{ icon('ticket') }}</div>
+    <p>You haven't raised any tickets yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('customer.submit_ticket') }}">{{ icon('plus') }} Raise your first ticket</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

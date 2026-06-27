@@ -1,0 +1,109 @@
+{% extends "shell.html" %}
+{% block title %}Agents &amp; customers · {{ app_name }}{% endblock %}
+{% block page_title %}Agents &amp; customers{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Manage the people who use the platform</div>{% endblock %}
+
+{% block page %}
+<div class="grid-2">
+  <div>
+    <div class="card">
+      <div class="card-head"><h2>Support agents</h2><span class="pill">{{ agents|length }}</span></div>
+      <div class="table-scroll">
+        <table class="data">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Open load</th><th>Status</th><th class="no-sort"></th></tr>
+          </thead>
+          <tbody>
+            {% for a in agents %}
+            <tr>
+              <td>{{ a.name }}</td>
+              <td class="muted">{{ a.email }}</td>
+              <td>{{ workload.get(a.id, 0) }}</td>
+              <td>
+                {% if a.is_active %}<span class="badge badge-status-resolved">Active</span>
+                {% else %}<span class="badge badge-status-closed">Inactive</span>{% endif %}
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('admin.toggle_user', user_id=a.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-ghost btn-sm">{{ 'Deactivate' if a.is_active else 'Reactivate' }}</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr class="empty-row"><td colspan="5">No agents yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2>Customers</h2><span class="pill">{{ customers|length }}</span></div>
+      <div class="table-tools">
+        <div class="search"><input type="search" placeholder="Search customers…" data-table-search="cust-table" /></div>
+      </div>
+      <div class="table-scroll">
+        <table class="data" id="cust-table">
+          <thead>
+            <tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th class="no-sort"></th></tr>
+          </thead>
+          <tbody>
+            {% for c in customers %}
+            <tr>
+              <td>{{ c.name }}</td>
+              <td class="muted">{{ c.email }}</td>
+              <td data-sort="{{ c.created_at.isoformat() }}">{{ c.created_at|datetimeformat('%d %b %Y') }}</td>
+              <td>
+                {% if c.is_active %}<span class="badge badge-status-resolved">Active</span>
+                {% else %}<span class="badge badge-status-closed">Inactive</span>{% endif %}
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('admin.toggle_user', user_id=c.id) }}" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                  <button type="submit" class="btn btn-ghost btn-sm">{{ 'Deactivate' if c.is_active else 'Reactivate' }}</button>
+                </form>
+              </td>
+            </tr>
+            {% else %}
+            <tr class="empty-row"><td colspan="5">No customers yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <div data-no-results style="display:none" class="empty-state">No customers match your search.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Add a user</h2></div>
+    <div class="card-body">
+      <p class="muted-text mt-0">Create a support agent or a customer account directly.</p>
+      <form method="post" action="{{ url_for('admin.create_user') }}" style="margin-top:14px;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" required />
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required />
+        </div>
+        <div class="field">
+          <label for="password">Temporary password</label>
+          <input type="password" id="password" name="password" required />
+          <div class="hint">At least 8 characters.</div>
+        </div>
+        <div class="field">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="agent">Support agent</option>
+            <option value="customer">Customer</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create user</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

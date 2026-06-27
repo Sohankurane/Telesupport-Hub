@@ -1,0 +1,60 @@
+{% extends "shell.html" %}
+{% block title %}New ticket · {{ app_name }}{% endblock %}
+{% block page_title %}Raise a ticket{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Tell us what's going on and we'll route it to the right team</div>{% endblock %}
+
+{% block page %}
+<div class="grid-2">
+  <div class="card">
+    <div class="card-head"><h2>Ticket details</h2></div>
+    <div class="card-body">
+      <form method="post" action="{{ url_for('customer.submit_ticket') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="field">
+          <label for="title">Subject</label>
+          <input type="text" id="title" name="title" value="{{ form.title }}" placeholder="e.g. No internet since this morning" required />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              {% for c in categories %}
+              <option value="{{ c }}" {{ 'selected' if form.category == c }}>{{ c }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="field">
+            <label for="priority">Priority</label>
+            <select id="priority" name="priority">
+              {% for p in priorities %}
+              <option value="{{ p }}" {{ 'selected' if form.priority == p }}>{{ p }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" placeholder="Describe the issue, when it started, and anything you've already tried." required>{{ form.description }}</textarea>
+        </div>
+        <div class="row-actions">
+          <button type="submit" class="btn btn-primary">Submit ticket</button>
+          <a class="btn btn-ghost" href="{{ url_for('customer.dashboard') }}">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>How priorities work</h2></div>
+    <div class="card-body">
+      <p class="muted-text mt-0">Pick the level that best matches the impact on your service.</p>
+      <div class="bars" style="margin-top:14px;">
+        <div><span class="badge badge-priority-critical">Critical</span> <span class="muted-text"> — total loss of service</span></div>
+        <div style="margin-top:10px;"><span class="badge badge-priority-high">High</span> <span class="muted-text"> — major disruption</span></div>
+        <div style="margin-top:10px;"><span class="badge badge-priority-medium">Medium</span> <span class="muted-text"> — intermittent issue</span></div>
+        <div style="margin-top:10px;"><span class="badge badge-priority-low">Low</span> <span class="muted-text"> — question or minor issue</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

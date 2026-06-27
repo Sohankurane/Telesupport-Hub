@@ -1,0 +1,82 @@
+{% extends "shell.html" %}
+{% block title %}Dashboard · {{ app_name }}{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_sub %}<div class="topbar-sub">Support operations at a glance</div>{% endblock %}
+
+{% block page %}
+<div class="stat-grid">
+  <div class="stat is-total"><div class="label">Total tickets</div><div class="value">{{ stats.total }}</div>
+    <div class="hint">{{ stats.agents }} agents · {{ stats.customers }} customers</div></div>
+  <div class="stat is-open"><div class="label">Open</div><div class="value">{{ stats.open }}</div></div>
+  <div class="stat is-progress"><div class="label">In progress</div><div class="value">{{ stats.in_progress }}</div></div>
+  <div class="stat is-resolved"><div class="label">Resolved / closed</div><div class="value">{{ stats.resolved }}</div></div>
+</div>
+
+<div class="grid-2 even">
+  <div class="card">
+    <div class="card-head"><h2>Tickets by category</h2></div>
+    <div class="card-body">
+      {% set cat_max = (category_breakdown.values() | max) or 1 %}
+      <div class="bars">
+        {% for name, count in category_breakdown.items() %}
+        <div class="bar-row">
+          <div class="name">{{ name }}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ (count / cat_max * 100) if cat_max else 0 }}%;"></div></div>
+          <div class="count">{{ count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><h2>Tickets by priority</h2></div>
+    <div class="card-body">
+      {% set pri_max = (priority_breakdown.values() | max) or 1 %}
+      {% set pri_colors = {'Low':'var(--low)','Medium':'var(--med)','High':'var(--high)','Critical':'var(--crit)'} %}
+      <div class="bars">
+        {% for name, count in priority_breakdown.items() %}
+        <div class="bar-row">
+          <div class="name">{{ name }}</div>
+          <div class="bar-track"><div class="bar-fill" style="width: {{ (count / pri_max * 100) if pri_max else 0 }}%; background: {{ pri_colors[name] }};"></div></div>
+          <div class="count">{{ count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">
+    <h2>Recent tickets</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin.tickets') }}">View all</a>
+  </div>
+  <div class="table-scroll">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Reference</th><th>Subject</th><th>Customer</th><th>Agent</th>
+          <th>Priority</th><th>Status</th><th>Opened</th><th class="no-sort"></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in recent %}
+        <tr>
+          <td class="ref">{{ t.ticket_id }}</td>
+          <td>{{ t.title }}</td>
+          <td>{{ t.customer.name if t.customer else '—' }}</td>
+          <td>{{ t.agent.name if t.agent else '<span class="muted">Unassigned</span>'|safe }}</td>
+          <td><span class="badge {{ priority_badge(t.priority) }}">{{ t.priority }}</span></td>
+          <td><span class="badge {{ status_badge(t.status) }}">{{ t.status }}</span></td>
+          <td>{{ t.created_at|datetimeformat('%d %b %Y') }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin.ticket_detail', ticket_ref=t.ticket_id) }}">Manage</a></td>
+        </tr>
+        {% else %}
+        <tr class="empty-row"><td colspan="8">No tickets yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
